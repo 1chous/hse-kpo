@@ -1,0 +1,61 @@
+services:
+  store:
+    build:
+      context: .
+      args:
+        SERVICE: store
+    environment:
+      HTTP_ADDR: :8080
+      DATA_DIR: /data/artifacts
+    volumes:
+      - artifacts:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+  analyze:
+    build:
+      context: .
+      args:
+        SERVICE: analyze
+    environment:
+      HTTP_ADDR: :8080
+      DATA_DIR: /data/reports
+      STORE_URL: http://store:8080
+      UPSTREAM_TIMEOUT: 4s
+    volumes:
+      - reports:/data
+    depends_on:
+      store:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+  gateway:
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    environment:
+      HTTP_ADDR: :8080
+      STORE_URL: http://store:8080
+      ANALYZE_URL: http://analyze:8080
+      UPSTREAM_TIMEOUT: 12s
+    ports:
+      - "8080:8080"
+    depends_on:
+      store:
+        condition: service_healthy
+      analyze:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+volumes:
+  artifacts:
+  reports:
