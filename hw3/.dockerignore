@@ -1,0 +1,4 @@
+data
+.git
+*.test
+coverage.out

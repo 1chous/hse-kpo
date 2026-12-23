@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВышBuild — отчёты</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>ВышBuild</h1>
+    <p>Сводка проверки домашних работ. Работы отправляются через API или Postman.</p>
+    <form id="lookup">
+      <label>Задание <input id="assignment" required pattern="[a-zA-Z0-9_-]{1,64}" value="hw3"></label>
+      <button>Показать отчёты</button>
+    </form>
+    <p id="summary" role="status" aria-live="polite">Введите задание, чтобы увидеть сдачи.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Студент</th><th>Файл / сдача</th><th>Результат</th><th>Детали</th></tr></thead>
+      <tbody id="entries"></tbody>
+    </table></div>
+    <p>Проверяется только непустой размер файла. Успех не гарантирует компиляцию или правильность программы.</p>
+  </main>
+</body>
+</html>
